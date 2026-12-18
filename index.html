@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cortana</title>
+<style>
+body{background-color:black;color:white;font-family:Segoe UI,Arial;text-align:center;padding:0;margin:0}
+.topo{background-color:#0A0A0A;padding:15px;display:flex;align-items:center;justify-content:center;gap:12px;border-bottom:1px solid #222}
+#cortana-icon{width:70px;height:70px;position:relative;flex-shrink:0}
+.anel1{width:70px;height:70px;border-radius:50%;border:4px solid white;background-color:transparent;position:absolute;left:0;top:0;box-sizing:border-box}
+.anel2{width:38px;height:38px;border-radius:50%;border:3px solid white;background-color:transparent;position:absolute;left:16px;top:16px;box-sizing:border-box}
+h1{font-size:32px;margin:0;font-weight:300;letter-spacing:2px;color:white}
+.sub{font-size:13px;color:#00CFFF;margin:0}
+.barra-pesquisa{background-color:#111;border:1px solid #333;border-radius:30px;max-width:520px;margin:30px auto;padding:8px;display:flex;align-items:center;gap:10px}
+.barra-pesquisa input{flex:1;background:transparent;border:none;color:white;font-size:18px;outline:none;padding:8px}
+.barra-pesquisa input::placeholder{color:#888}
+.btn-mic{background-color:#0078D4;color:white;border:none;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.btn-falar{background:linear-gradient(90deg,#0078D4,#00C853);color:white;border:none;padding:10px 22px;border-radius:20px;font-size:15px;font-weight:bold;cursor:pointer}
+#chat{background-color:#0D0D0D;border:1px solid #222;height:280px;overflow-y:auto;text-align:left;padding:15px;border-radius:10px;margin:20px auto;max-width:520px;color:white}
+.chave-box{max-width:520px;margin:0 auto;padding:0 15px}
+.chave-box input{width:100%;background:#111;border:1px solid #333;color:white;padding:12px;border-radius:20px;box-sizing:border-box}
+.rodape{color:#00CFFF;font-size:12px;margin-top:10px}
+.verde{color:#00E676}
+.azul{color:#00B0FF}
+</style>
+</head>
+<body>
+<div class="topo">
+<div id="cortana-icon"><div class="anel1"></div><div class="anel2"></div></div>
+<div style="text-align:left">
+<h1>CORTANA</h1>
+<p class="sub">Ask me anything <span class="verde">•</span> <span class="azul">Gemini 4.0 - Todos que funcionam</span></p>
+</div>
+</div>
+<div class="chave-box"><br><input id="apiKey" type="password" placeholder="Cole tua chave Google aqui..."></div>
+<div id="chat"><p><b style="color:#00B0FF">Cortana:</b> Oi! Eu sou a Cortana! Agora com 4.0 Hydrogen e todos que funcionam!</p></div>
+<div class="barra-pesquisa">
+<input id="pergunta" type="text" placeholder="Pergunte qualquer coisa...">
+<button class="btn-mic" onclick="ouvirVoz()">🎤</button>
+<button class="btn-falar" onclick="falarComCortana()">Perguntar</button>
+</div>
+<p class="rodape">Hydrogen = rapido e gratis • Neon = equilibrado • Carbon = mais forte • Sem numero 9</p>
+<script>
+function adicionarMsg(quem, texto) {
+let chat = http://document.getElementById('chat');
+let cor = quem === 'Cortana' ? '#00B0FF' : '#00E676';
+http://chat.innerHTML = http://chat.innerHTML + '<p><b style="color:' + cor + '">' + quem + ':</b> ' + texto + '</p>';
+http://chat.scrollTop = http://chat.scrollHeight;
+}
+async function falarComCortana() {
+let pergunta = http://document.getElementById('pergunta').value;
+let chave = http://document.getElementById('apiKey').value;
+if (pergunta === '') return;
+if (chave === '') {
+adicionarMsg('Cortana', 'Cola tua chave do Google la em cima!');
+return;
+}
+adicionarMsg('Voce', pergunta);
+http://document.getElementById('pergunta').value = '';
+adicionarMsg('Cortana', 'Testando todos que funcionam no 4.0...');
+let modelos = [
+'gemini-4-hydrogen',
+'gemini-4-neon',
+'gemini-4-carbon',
+'gemini-4-argon',
+'gemini-3.8-flash',
+'gemini-3.5-flash-lite'
+];
+let conseguiu = false;
+for (let i = 0; i < http://modelos.length; i++) {
+let modelo = modelos[i];
+try {
+let url = 'https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent?key=' + chave;
+let corpo = { contents: [{ parts: [{ text: 'Voce e a Cortana, responde em portugues simples e curto: ' + pergunta }] }] };
+let resposta = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: http://JSON.stringify(corpo) });
+let dados = await http://resposta.json();
+if (dados.error) { continue; }
+let textoResposta = http://dados.candidates[0].content.parts[0].text;
+let chat = http://document.getElementById('chat');
+http://chat.innerHTML = http://chat.innerHTML.replace('<p><b style="color:#00B0FF">Cortana:</b> Testando todos que funcionam no 4.0...</p>', '');
+let nomeBonito = modelo;
+if (modelo === 'gemini-4-hydrogen') nomeBonito = '4.0 Hydrogen - Rapido e Gratis';
+if (modelo === 'gemini-4-neon') nomeBonito = '4.0 Neon - Equilibrado';
+if (modelo === 'gemini-4-carbon') nomeBonito = '4.0 Carbon - Mais Forte';
+if (modelo === 'gemini-4-argon') nomeBonito = '4.0 Argon - Vira Carbon';
+if (modelo === 'gemini-3.8-flash') nomeBonito = '3.8 Flash - Reserva';
+if (modelo === 'gemini-3.5-flash-lite') nomeBonito = '3.5 Flash-Lite - Reserva';
+adicionarMsg('Cortana', '[Funcionando: ' + nomeBonito + '] ' + textoResposta);
+http://window.speechSynthesis.cancel();
+let fala = new SpeechSynthesisUtterance(textoResposta);
+http://fala.lang = 'pt-BR';
+http://window.speechSynthesis.speak(fala);
+conseguiu = true;
+break;
+} catch (e) { continue; }
+}
+if (conseguiu === false) {
+adicionarMsg('Cortana', 'Tentei Hydrogen, Neon, Carbon, Argon, 3.8 e 3.5 e nenhum funcionou! Verifica tua chave!');
+}
+}
+function ouvirVoz() {
+http://window.speechSynthesis.cancel();
+let rec = new (window.SpeechRecognition || http://window.webkitSpeechRecognition)();
+http://rec.lang = 'pt-BR';
+http://rec.interimResults = false;
+http://rec.onresult = function(event) {
+http://document.getElementById('pergunta').value = http://event.results[0][0].transcript;
+falarComCortana();
+};
+http://rec.start();
+adicionarMsg('Cortana', 'Pode falar...');
+}
+</script>
+</body>
+</html>
